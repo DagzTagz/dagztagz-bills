@@ -1,0 +1,149 @@
+# dagztagz-bills
+
+Unofficial DagzTagz command-line program. Not an xAI, SpaceXAI, or Grok product.
+
+**Status:** v0.1.0, local prototype. Apache-2.0. Python 3.10 or newer.
+
+dagztagz-bills does not call Grok, does not call any network, and does not train a model.
+
+## Organizing tool, not advice
+
+dagztagz-bills is an organizing tool. It is **not** financial, legal, tax, or debt-relief advice. It makes no claim about credit scores, debt settlement, or debt relief, and it is not a credit counseling or collection service. Amounts and dates are what you type in. It does not check them with anyone, and it does not move money.
+
+**Court-ordered payments:** confirm the amount, due date, and how to pay with the court clerk.
+
+## Authorized use
+
+This project is for organizing **your own** bills and deadlines, or those of someone who has asked for your help. It is not for keeping other people's financial data without their permission, or for changing a payment log to mislead anyone. See [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md).
+
+## What this is
+
+A small CLI that keeps a list of bills in one file on your machine and answers four questions: what is due, what is overdue, how much cash do I need before payday, and what did I already pay.
+
+- **Local only.** One JSON file (or YAML with optional PyYAML). No bank connection, no network call, no telemetry, no account.
+- **No sensitive numbers.** There is no field for an account number, card number, or SSN. Text that looks like one is refused (a pattern check, not a guarantee. See the audit).
+- **Safety gate.** `pay`, `unpay`, `edit`, and `remove` print a summary and wait for a typed `YES`, or `--yes`.
+- **Reminders.** Export a `.ics` file and import it into your phone's calendar.
+
+## Install
+
+From Ubuntu, with Python 3.10 or newer:
+
+```bash
+git clone https://github.com/DagzTagz/dagztagz-bills.git
+cd dagztagz-bills
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+python -m pytest -q
+dagztagz-bills --help
+```
+
+The program's own dependencies are the Python standard library. The `[dev]` extra installs pytest and PyYAML. Install PyYAML (`pip install -e ".[yaml]"`) only if you want a `.yaml` data file. The tests use `examples/` and temporary directories, and they do not use the network.
+
+What good looks like: pytest prints a line that ends in `passed` and exits 0. If `dagztagz-bills` is not found, the virtual environment is not active.
+
+(Until the repository is published, the `git clone` line does not work. Use the folder you were given.)
+
+## Where your data lives
+
+Your data file, in order of precedence:
+
+1. `--file PATH`
+2. `$DAGZTAGZ_BILLS_FILE`
+3. `~/.local/share/dagztagz-bills/bills.json` (or under `$XDG_DATA_HOME`)
+
+It is created with mode `0600`. Keep it out of any repository. This repo's `.gitignore` already skips `bills.json`, `bills.yaml`, `private/`, `*.ics`, and `*.csv`. The only data files tracked here are in `examples/`, and they are fictional.
+
+## Quick start
+
+```bash
+dagztagz-bills init
+dagztagz-bills add --name Rent --amount 1000 --due monthly:1 --category housing
+dagztagz-bills add --name "Student loan" --amount 150 --due monthly:10 --category loan --autopay
+dagztagz-bills add --name "Car insurance" --amount 480 --due yearly:03-20 --category insurance
+dagztagz-bills upcoming --days 45
+dagztagz-bills pay rent
+dagztagz-bills need --payday 2027-01-15
+dagztagz-bills export --format ics --out reminders.ics
+```
+
+To try it on fictional data first:
+
+```bash
+dagztagz-bills --file examples/bills.example.json --today 2026-12-02 upcoming --days 45
+```
+
+## Commands
+
+| Command | What it does |
+|---------|--------------|
+| `init` | Create an empty data file. Never overwrites. |
+| `add` | Add a bill: `--name`, `--amount`, `--due`, and optional `--category`, `--autopay`, `--start`, `--notes`, `--unconfirmed`, `--inactive`. |
+| `list [--all]` | List bills. `--all` includes inactive ones. |
+| `upcoming [--days N]` | Overdue items first, then everything due in the next N days (default 30, boundary day included). Shows days left, the amount still owed, and autopay. |
+| `pay BILL` | Log a payment. Default amount: what is left on the oldest unpaid due date. Options: `--amount`, `--date`, `--for DUE_DATE`, `--note`. Asks for `YES`. |
+| `unpay BILL` | Delete the last logged payment of a bill. Asks for `YES`. |
+| `history [BILL]` | The payment log. |
+| `monthly [--month YYYY-MM]` | Scheduled, paid, and remaining for one month (default: this month). |
+| `need --payday DATE` | Cash needed from today until your next payday, split into autopay and by-hand. Bills due on payday are left out unless you pass `--include-payday`. Overdue items are included. |
+| `export --format ics --out PATH` | A calendar file of unpaid due dates from today, `--days` ahead (default 365). |
+| `export --format csv --what bills\|payments\|upcoming --out PATH` | A spreadsheet file. |
+| `edit BILL` | Change `--amount`, `--due`, `--category`, `--notes`, `--start`, `--autopay/--no-autopay`, `--active/--no-active`, `--confirmed` or `--unconfirmed`. Asks for `YES`. |
+| `remove BILL` | Delete a bill and its payment log. Asks for `YES`. |
+| `check` | Validate the file and warn if other users can read it. |
+| `notice` | Print the full notice. |
+
+`BILL` is the bill's id or its name. `--file`, `--today YYYY-MM-DD`, and `--no-notice` work with every command. `export` with `--out -` writes to the terminal. `export` does not overwrite a file unless you pass `--force`.
+
+### Due rules
+
+- `monthly:15`: the 15th of every month. Day 31 becomes the last day of a short month.
+- `once:2027-01-01`: one date.
+- `yearly:12-12`: every December 12.
+
+A bill with `--start 2027-01-01` has no due dates before that day. Without `--start`, tracking begins on the day you add the bill, so the tool does not invent overdue history.
+
+### Partial payments
+
+`pay --amount 400` on a $1,000 bill leaves $600 owed on that due date, shown as `$600.00 of $1,000.00`. The next `pay` goes to the same due date until it is covered.
+
+### Unconfirmed due dates
+
+If you do not know the due day, add the bill with `--unconfirmed`. Its dates show with a `?`, and the calendar event says "date not confirmed". After you check, run `edit BILL --confirmed`.
+
+## What it does not do
+
+- It does not connect to a bank, card, lender, court, or agency.
+- It does not send reminders itself. Your calendar app does, from the `.ics` file you import.
+- It does not give financial, legal, tax, credit, or debt-relief advice or claims.
+- It does not compute interest, fees, grace periods, or legal deadlines.
+- It does not store account numbers, card numbers, SSNs, or case numbers, and it refuses text that looks like one.
+- It is not tamper-evident. The payment log is not proof of payment.
+
+## Docs
+
+| You want to… | Read |
+|--------------|------|
+| See every file field and rule | [docs/data-format.md](docs/data-format.md) |
+| See the threat model and honest limits | [docs/audits/2026-12-self-audit.md](docs/audits/2026-12-self-audit.md) |
+| See the local-only rules and how to report a problem | [SECURITY.md](SECURITY.md) |
+| Read intended use | [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md) and [DISCLAIMER.md](DISCLAIMER.md) |
+| See what changed | [CHANGELOG.md](CHANGELOG.md) |
+
+## Related projects
+
+dagztagz-bills does not import these repositories.
+
+- [Dagz-Scaffold](https://github.com/DagzTagz/Dagz-Scaffold)
+- [vesper-bind](https://github.com/DagzTagz/vesper-bind)
+- [vesper-runtime](https://github.com/DagzTagz/vesper-runtime)
+- [dagztagz-hypothesis-engine](https://github.com/DagzTagz/dagztagz-hypothesis-engine)
+
+## Contact
+
+Questions and private reports: dagztagz369@proton.me. See [SECURITY.md](SECURITY.md).
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
