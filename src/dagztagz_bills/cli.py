@@ -521,7 +521,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = add("add", "add a bill")
     s.add_argument("--name", required=True)
-    s.add_argument("--amount", required=True, help="for example 995 or 995.00")
+    s.add_argument("--amount", required=True, help="for example 1000 or 1000.00")
     s.add_argument("--due", required=True, help="monthly:15, once:2027-01-01, or yearly:12-12")
     s.add_argument("--category", default="other", choices=CATEGORIES)
     s.add_argument("--autopay", action="store_true")
