@@ -1,0 +1,99 @@
+# Fictional example data. Not real bills.
+schema: dagztagz-bills/v1
+bills:
+- id: rent
+  name: Rent
+  amount: '1000.00'
+  due:
+    type: monthly
+    day: 1
+  start: '2026-12-01'
+  category: housing
+  autopay: false
+  active: true
+  due_unconfirmed: false
+  notes: Example only.
+  payments: []
+- id: student-loan
+  name: Student loan
+  amount: '150.00'
+  due:
+    type: monthly
+    day: 10
+  start: '2026-12-01'
+  category: loan
+  autopay: true
+  active: true
+  due_unconfirmed: false
+  notes: Example only.
+  payments: []
+- id: car-insurance
+  name: Car insurance
+  amount: '480.00'
+  due:
+    type: yearly
+    month: 3
+    day: 20
+  start: '2026-12-01'
+  category: insurance
+  autopay: false
+  active: true
+  due_unconfirmed: false
+  notes: Example of a yearly bill.
+  payments: []
+- id: tax-payment-plan
+  name: Tax payment plan
+  amount: '50.00'
+  due:
+    type: monthly
+    day: 20
+  start: '2026-12-01'
+  category: tax
+  autopay: false
+  active: true
+  due_unconfirmed: true
+  notes: Example of a due day that still needs to be confirmed.
+  payments: []
+- id: court-payment-plan
+  name: Court payment plan
+  amount: '100.00'
+  due:
+    type: monthly
+    day: 25
+  start: '2026-12-01'
+  category: court/legal
+  autopay: false
+  active: true
+  due_unconfirmed: true
+  notes: Example only. Confirm real court payments with the court clerk.
+  payments: []
+- id: electric
+  name: Electric
+  amount: '85.00'
+  due:
+    type: monthly
+    day: 28
+  start: '2026-12-01'
+  category: utility
+  autopay: false
+  active: true
+  due_unconfirmed: false
+  notes: ''
+  payments:
+  - date: '2026-12-03'
+    amount: '40.00'
+    for: '2026-12-28'
+    note: Partial payment example
+- id: gym
+  name: Gym
+  amount: '30.00'
+  due:
+    type: once
+    date: '2027-01-05'
+  start: '2026-12-01'
+  category: other
+  autopay: false
+  active: false
+  due_unconfirmed: false
+  notes: Example of an inactive, one-time item.
+  payments: []
