@@ -2,7 +2,7 @@
 
 Unofficial DagzTagz command-line program. Not an xAI, SpaceXAI, or Grok product.
 
-**Status:** v0.1.0, local prototype. Apache-2.0. Python 3.10 or newer.
+**Status:** v0.2.0, local prototype. Apache-2.0. Python 3.10 or newer.
 
 dagztagz-bills does not call Grok, does not call any network, and does not train a model.
 
@@ -22,7 +22,7 @@ A small CLI that keeps a list of bills in one file on your machine and answers f
 
 - **Local only.** One JSON file (or YAML with optional PyYAML). No bank connection, no network call, no telemetry, no account.
 - **No sensitive numbers.** There is no field for an account number, card number, or SSN. Text that looks like one is refused (a pattern check, not a guarantee. See the audit).
-- **Safety gate.** `pay`, `unpay`, `edit`, and `remove` print a summary and wait for a typed `YES`, or `--yes`.
+- **Safety gate.** `pay`, `unpay`, `edit`, and `remove` print a summary and wait for a typed `YES`, or `--yes`. If the data file changes while you wait, the command refuses and changes nothing.
 - **Reminders.** Export a `.ics` file and import it into your phone's calendar.
 
 ## Install
@@ -53,7 +53,7 @@ Your data file, in order of precedence:
 2. `$DAGZTAGZ_BILLS_FILE`
 3. `~/.local/share/dagztagz-bills/bills.json` (or under `$XDG_DATA_HOME`)
 
-It is created with mode `0600`. Keep it out of any repository. This repo's `.gitignore` already skips `bills.json`, `bills.yaml`, `private/`, `*.ics`, and `*.csv`. The only data files tracked here are in `examples/`, and they are fictional.
+It is created with mode `0600`, next to a `<file>.lock` file used to serialize writers. A warning prints on stderr if the file is readable by other users. Keep it out of any repository. This repo's `.gitignore` already skips `bills.json`, `bills.yaml`, `private/`, `*.ics`, and `*.csv`. The only data files tracked here are in `examples/`, and they are fictional.
 
 ## Quick start
 
@@ -82,15 +82,15 @@ dagztagz-bills --file examples/bills.example.json --today 2026-12-02 upcoming --
 | `add` | Add a bill: `--name`, `--amount`, `--due`, and optional `--category`, `--autopay`, `--start`, `--notes`, `--unconfirmed`, `--inactive`. |
 | `list [--all]` | List bills. `--all` includes inactive ones. |
 | `upcoming [--days N]` | Overdue items first, then everything due in the next N days (default 30, boundary day included). Shows days left, the amount still owed, and autopay. |
-| `pay BILL` | Log a payment. Default amount: what is left on the oldest unpaid due date. Options: `--amount`, `--date`, `--for DUE_DATE`, `--note`. Asks for `YES`. |
-| `unpay BILL` | Delete the last logged payment of a bill. Asks for `YES`. |
+| `pay BILL` | Log a payment. Default amount: what is left on the oldest unpaid due date. Options: `--amount`, `--date`, `--for DUE_DATE`, `--note`. Refuses more than is owed, and a due date already paid in full, unless you add `--overpay`. Refuses an inactive bill. Asks for `YES`. |
+| `unpay BILL` | Delete the last logged payment of a bill. Exact id or name only. Asks for `YES`. |
 | `history [BILL]` | The payment log. |
 | `monthly [--month YYYY-MM]` | Scheduled, paid, and remaining for one month (default: this month). |
 | `need --payday DATE` | Cash needed from today until your next payday, split into autopay and by-hand. Bills due on payday are left out unless you pass `--include-payday`. Overdue items are included. |
 | `export --format ics --out PATH` | A calendar file of unpaid due dates from today, `--days` ahead (default 365). |
 | `export --format csv --what bills\|payments\|upcoming --out PATH` | A spreadsheet file. |
-| `edit BILL` | Change `--amount`, `--due`, `--category`, `--notes`, `--start`, `--autopay/--no-autopay`, `--active/--no-active`, `--confirmed` or `--unconfirmed`. Asks for `YES`. |
-| `remove BILL` | Delete a bill and its payment log. Asks for `YES`. |
+| `edit BILL` | Change `--amount`, `--due`, `--effective DATE`, `--category`, `--notes`, `--start`, `--autopay/--no-autopay`, `--active/--no-active`, `--confirmed` or `--unconfirmed`. Asks for `YES`. |
+| `remove BILL` | Delete a bill and its payment log. Exact id or name only. Asks for `YES`. |
 | `check` | Validate the file and warn if other users can read it. |
 | `notice` | Print the full notice. |
 
@@ -108,6 +108,22 @@ A bill with `--start 2027-01-01` has no due dates before that day. Without `--st
 
 `pay --amount 400` on a $1,000 bill leaves $600 owed on that due date, shown as `$600.00 of $1,000.00`. The next `pay` goes to the same due date until it is covered.
 
+### Changing an amount or a due day
+
+If a bill has no payments yet, `edit --amount` or `edit --due` corrects the schedule from its start date. If it has payments, the change applies from `--effective DATE` (default today) and earlier due dates keep their old amount, rule, and payments. `--effective` must be after the date the current schedule began. Example: the rent goes up on 2027-02-01.
+
+```bash
+dagztagz-bills edit rent --amount 1100 --effective 2027-02-01
+```
+
+### Pausing a bill
+
+`edit BILL --no-active` takes a bill out of every report. `edit BILL --active` brings it back and skips the due dates that fell in between, unless a payment was logged for one. Moving `--start` earlier adds due dates (they show as overdue if unpaid). Moving it later than a logged payment is refused.
+
+### Autopay
+
+The tool cannot see your bank. After an autopay bill's date passes with no payment logged, it shows as `AUTOPAY?` and is totaled apart from overdue items. Log the payment with `pay` once you see it posted.
+
 ### Unconfirmed due dates
 
 If you do not know the due day, add the bill with `--unconfirmed`. Its dates show with a `?`, and the calendar event says "date not confirmed". After you check, run `edit BILL --confirmed`.
@@ -119,14 +135,16 @@ If you do not know the due day, add the bill with `--unconfirmed`. Its dates sho
 - It does not give financial, legal, tax, credit, or debt-relief advice or claims.
 - It does not compute interest, fees, grace periods, or legal deadlines.
 - It does not store account numbers, card numbers, SSNs, or case numbers, and it refuses text that looks like one.
-- It is not tamper-evident. The payment log is not proof of payment.
+- It is not tamper-evident. The payment log records when each entry was made, but you can edit the file by hand. It is not proof of payment.
 
 ## Docs
 
 | You want to… | Read |
 |--------------|------|
 | See every file field and rule | [docs/data-format.md](docs/data-format.md) |
-| See the threat model and honest limits | [docs/audits/2026-12-self-audit.md](docs/audits/2026-12-self-audit.md) |
+| Read the security audit (threats, findings, fixes, open items) | [docs/audits/2026-12-security-audit.md](docs/audits/2026-12-security-audit.md) |
+| Read the state-machine audit (lifecycles made explicit) | [docs/audits/2026-12-state-machine-audit.md](docs/audits/2026-12-state-machine-audit.md) |
+| See the first, smaller self-audit | [docs/audits/2026-12-self-audit.md](docs/audits/2026-12-self-audit.md) |
 | See the local-only rules and how to report a problem | [SECURITY.md](SECURITY.md) |
 | Read intended use | [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md) and [DISCLAIMER.md](DISCLAIMER.md) |
 | See what changed | [CHANGELOG.md](CHANGELOG.md) |

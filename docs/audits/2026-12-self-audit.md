@@ -1,5 +1,7 @@
 # Self-audit, December 2026 (v0.1.0)
 
+> **Superseded in part.** This is the first, smaller self-audit, written at v0.1.0. A fuller security audit and a state-machine audit followed, and v0.2.0 fixed most of what they found. Where this page and those reports differ, they win. See [2026-12-security-audit.md](2026-12-security-audit.md) and [2026-12-state-machine-audit.md](2026-12-state-machine-audit.md). Statements below that v0.2.0 changed are marked **(changed in 0.2.0)**.
+
 Scope: the code in `src/dagztagz_bills/` at v0.1.0. This is a self-audit by the authors. It is not an independent review, a certification, or legal or financial sign-off. Each item below says how it was checked.
 
 ## What the tool is trying to protect
@@ -25,7 +27,7 @@ Scope: the code in `src/dagztagz_bills/` at v0.1.0. This is a self-audit by the 
 
 ## Known limits, stated plainly
 
-**The sensitive-number filter is a heuristic.**
+**The sensitive-number filter is a heuristic. (changed in 0.2.0: it now also folds look-alike digits and separators.)**
 - It refuses a run of 8 or more digits (spaces and hyphens allowed between digits), and anything shaped like an SSN. ISO dates and US dates are ignored first.
 - It allows: a number of 7 digits or fewer (`1234567`), numbers broken up by other characters (`(555) 123-4567`, `1,234,5678,90`), digits spelled as words, and letter-and-digit codes (`A1B2C3D4E5F6`).
 - It also refuses some harmless text, such as a 10-digit phone number or a long reference number. That is intended. The error says to keep only the last 4 digits.
@@ -36,9 +38,9 @@ Scope: the code in `src/dagztagz_bills/` at v0.1.0. This is a self-audit by the 
 
 **Calendar files copy your data.** The `.ics` file holds bill names, amounts, and notes. Importing it into a cloud calendar puts that data in that calendar's service. Phone alarms in the file fire at 9:00 local time, three days before and on the day. Whether your calendar app honors alarms from imported files depends on the app.
 
-**No locking.** Each command reads the file, changes it in memory, and writes it back. Two commands running at the same moment can lose one change (last writer wins). The tool is meant for one person at one terminal.
+**No locking. (changed in 0.2.0: writers take a file lock and a stale confirmation is refused.)** Each command reads the file, changes it in memory, and writes it back. Two commands running at the same moment can lose one change (last writer wins). The tool is meant for one person at one terminal.
 
-**Symlinks.** If `--file` points at a symlink, the first save replaces the symlink with a regular file. The file the link pointed to is left as it was. Checked by hand during this audit.
+**Symlinks. (changed in 0.2.0: a symlinked data file is followed and the link kept. Exports never follow a symlink.)** If `--file` points at a symlink, the first save replaces the symlink with a regular file. The file the link pointed to is left as it was. Checked by hand during this audit.
 
 **`--yes` and the YES gate.** The gate prevents slips. A script that passes `--yes` skips it. `--today` changes what the tool treats as today. It is for testing.
 

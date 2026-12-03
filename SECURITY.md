@@ -12,18 +12,24 @@ Per bill: a name, an amount, a due rule, a category, an autopay flag, notes, and
 
 ## Modes and writes
 
-- The data file is written to a temp file in the same directory with mode `0600`, fsynced, then moved over the old file. If the write fails, the temp file is removed.
+- The data file is written to a temp file in the same directory with mode `0600`, fsynced, then moved over the old file, and the directory is fsynced. If the write fails, the temp file is removed. A crash can leave a `.bills-*` temp file. It is `0600` and holds a copy of your data, so delete it.
+- A symlinked data file is followed on read and write, and the link is kept. This is deliberate, so a link into an encrypted volume stays valid.
 - A directory is set to `0700` only when this program creates it. An existing directory is never changed.
-- Exported `.ics` and `.csv` files are created with mode `0600`. An existing output file is not overwritten without `--force`.
-- `dagztagz-bills check` warns when the data file is readable by other users.
+- Writers take an exclusive lock on `<file>.lock` (mode `0600`, POSIX only). The lock is not held while the tool waits for `YES`. Instead the command compares the file with what it read and refuses if it changed.
+- Exported `.ics` and `.csv` files are created with mode `0600`, with `O_EXCL` and `O_NOFOLLOW`, so an existing file or a symlink at the path is never written through. `--force` renames a private temp file over the path, which replaces a symlink and never follows it.
+- The tool prints a warning on stderr when the data file is readable by other users. `dagztagz-bills check` reports it too.
+- Files over 5 MiB are refused. Only scalar text is accepted in text fields, so a YAML alias cannot expand into a large string.
 
 ## Safety gates
 
-`pay`, `unpay`, `edit`, and `remove` print a summary and wait for the exact text `YES`. Anything else, including end of input, changes nothing and exits 1. `--yes` skips the prompt. The gate stops slips. It does not stop a person or script that passes `--yes`.
+`pay`, `unpay`, `edit`, and `remove` print a summary and wait for the exact text `YES`. Anything else, including end of input, changes nothing and exits 1. Ctrl-C at the prompt exits 130 and changes nothing. `--yes` skips the prompt. The gate stops slips. It does not stop a person or script that passes `--yes`. `remove` and `unpay` accept only an exact id or name.
 
-## Threat model and known limits
+## Audits, threat model, and known limits
 
-The short version is in [docs/audits/2026-12-self-audit.md](docs/audits/2026-12-self-audit.md). In scope: wrong totals, wrong dates, accidental deletion, accidental storage of sensitive numbers, spreadsheet formula injection in CSV, and data leaving the machine by this program. Out of scope: anyone who can already read your files, your backups, a synced folder, or your phone's calendar.
+- [docs/audits/2026-12-security-audit.md](docs/audits/2026-12-security-audit.md): dual-use assessment, threat scenarios, findings, fixes, and what is left open.
+- [docs/audits/2026-12-state-machine-audit.md](docs/audits/2026-12-state-machine-audit.md): implicit lifecycles and the explicit models that replaced them.
+
+In scope: wrong totals, wrong dates, accidental deletion, accidental storage of sensitive numbers, spreadsheet formula injection in CSV, calendar injection, lost updates, and data leaving the machine by this program. Out of scope: anyone who can already read your files, your backups, a synced folder, or your phone's calendar.
 
 ## How to report a vulnerability or misuse
 
