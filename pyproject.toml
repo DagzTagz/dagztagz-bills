@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dagztagz-bills"
+version = "0.1.0"
+description = "Unofficial DagzTagz CLI that organizes bills and deadlines on your own machine. No network."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [
+  { name = "DagzTagz contributors" },
+]
+keywords = ["dagztagz", "bills", "deadlines", "local-first"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: POSIX",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["pyyaml>=6.0"]
+dev = ["pytest>=8.3.0", "pyyaml>=6.0"]
+
+[project.scripts]
+dagztagz-bills = "dagztagz_bills.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dagztagz_bills"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
