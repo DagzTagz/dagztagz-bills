@@ -22,7 +22,7 @@ The software is provided "AS IS", as the license already says. There is no warra
 
 ## Your records
 
-The payment log is your own note-keeping. It is not a receipt, not proof of payment, and not tamper-evident. Keep the receipts and confirmations the payee gives you.
+The payment log is your own note-keeping. It records the date you say you paid and the time you entered it, but it is a plain file that you can edit by hand. It is not a receipt, not proof of payment, and not tamper-evident. Keep the receipts and confirmations the payee gives you. Do not present the log to a court, agency, landlord, or lender as proof of anything.
 
 ## Residual risk
 

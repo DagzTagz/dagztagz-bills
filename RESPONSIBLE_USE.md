@@ -25,7 +25,7 @@ You remain free to use, copy, modify, and share this software under the reposito
 ## What is not allowed
 
 - Keeping another person's financial data without their knowledge or permission
-- Altering the payment log to mislead a court, agency, landlord, lender, or anyone else, or presenting it as proof of payment
+- Altering the payment log (including backdating entries or editing the `logged_at` field) to mislead a court, agency, landlord, lender, or anyone else, or presenting it as proof of payment
 - Using it to run a collection, debt-settlement, credit-repair, or lending business, or to make claims about credit scores or debt relief
 - Putting account numbers, card numbers, or Social Security numbers into the data file, or removing the filter that refuses them
 - Opening a public issue or post that includes real bills, names, case numbers, or other personal details
@@ -33,7 +33,8 @@ You remain free to use, copy, modify, and share this software under the reposito
 ## Limits you should know
 
 - A prompt, a filter, or this file cannot fully prevent misuse or mistakes. That residual risk is real. Do not treat the tool as harmless or as correct by default.
-- The filter for account numbers and SSNs is a best-effort pattern check. It misses plenty (see [docs/audits/2026-12-self-audit.md](docs/audits/2026-12-self-audit.md)).
+- The filter for account numbers and SSNs is a best-effort pattern check. It misses plenty (see [docs/audits/2026-12-security-audit.md](docs/audits/2026-12-security-audit.md)).
+- Technical friction here is soft: typed `YES` gates, a refusal to store sensitive numbers, no network code, and an entry timestamp on each payment. A person who edits the file or passes `--yes` gets past all of them.
 - The data file is plain text. File permissions protect it from other users on the same machine, not from someone who has your device, your backups, or your account.
 - It is an organizing tool. It is not financial, legal, tax, or debt-relief advice. Confirm court-ordered payments with the court clerk.
 

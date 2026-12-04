@@ -5,17 +5,26 @@ from __future__ import annotations
 import csv
 import io
 from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 from typing import Any
 
 from .core import Occurrence, money, rule_text
-from .guards import NOTICE
+from .guards import COURT_REMINDER, NOTICE
 
 _CSV_TRIGGERS = ("=", "+", "-", "@", "\t", "\r")
 
 
 def csv_cell(value: Any) -> str:
-    """Neutralize spreadsheet formulas by prefixing a quote."""
-    s = "" if value is None else str(value)
+    """Neutralize spreadsheet formulas in text by prefixing a quote.
+
+    Numbers, booleans, and decimals are written as they are, so a negative
+    number is not turned into text.
+    """
+    if value is None:
+        return ""
+    if isinstance(value, (bool, int, Decimal)):
+        return str(value)
+    s = str(value)
     if s.startswith(_CSV_TRIGGERS):
         return "'" + s
     return s
@@ -42,11 +51,12 @@ def bills_csv(data: dict[str, Any]) -> str:
 
 
 def payments_csv(data: dict[str, Any]) -> str:
-    header = ["bill_id", "bill", "paid_date", "amount", "applied_to_due_date", "note"]
+    header = ["bill_id", "bill", "paid_date", "amount", "applied_to_due_date", "note", "logged_at"]
     rows = []
     for b in data["bills"]:
         for p in b["payments"]:
-            rows.append([b["id"], b["name"], p["date"], p["amount"], p["for"], p["note"]])
+            rows.append([b["id"], b["name"], p["date"], p["amount"], p["for"], p["note"],
+                         p.get("logged_at", "")])
     rows.sort(key=lambda r: (r[2], r[0]))
     return to_csv(header, rows)
 
@@ -114,6 +124,8 @@ def to_ics(occs: list[Occurrence], now: datetime | None = None) -> str:
             desc.append(f"Already paid: {money(o.paid)}")
         if b["notes"]:
             desc.append(f"Notes: {b['notes']}")
+        if b["category"] == "court/legal":
+            desc.append(COURT_REMINDER)
         desc.append(NOTICE)
         end = o.due + timedelta(days=1)
         ev = [

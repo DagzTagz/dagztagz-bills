@@ -12,6 +12,7 @@ def datafile(tmp_path):
     p = tmp_path / "data" / "bills.json"
     p.parent.mkdir()
     shutil.copy(EXAMPLE, p)
+    p.chmod(0o600)
     return p
 
 

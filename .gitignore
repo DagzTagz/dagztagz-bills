@@ -2,6 +2,13 @@
 bills.json
 bills.yaml
 bills.yml
+*bills*.json
+*bills*.yaml
+*bills*.yml
+!examples/bills.example.json
+!examples/bills.example.yaml
+*.lock
+.bills-*
 *.local.json
 *.local.yaml
 *.local.yml
