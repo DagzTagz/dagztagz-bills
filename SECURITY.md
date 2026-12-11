@@ -35,8 +35,8 @@ In scope: wrong totals, wrong dates, accidental deletion, accidental storage of 
 
 ### Preferred: GitHub private vulnerability reporting
 
-Once this repository is published: Security, then Advisories, then Report a vulnerability. Do not open a public issue that contains real bills, personal details, or a working proof of a flaw.
+On this repository's GitHub page: click the **Security** tab (top row, next to Issues and Pull requests), then **Advisories** in the left sidebar, then **Report a vulnerability**. If you do not see that button, private reporting may not be turned on yet; use the email below. Do not open a public issue that contains real bills, personal details, or a working proof of a flaw.
 
-### Alternative: private email already used by the sister repos
+### Alternative: private email
 
 If you cannot use GitHub Advisories, email **dagztagz369@proton.me** with the subject `[SECURITY] dagztagz-bills` or `[MISUSE] dagztagz-bills`. That address is already published in the policies of the sister repos.

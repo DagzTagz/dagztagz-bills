@@ -1,5 +1,9 @@
 # Your own bills. Never commit them. Tracked examples live in examples/.
 bills.json
+*bills*.json.*
+*bills*.yaml.*
+*bills*.yml.*
+*.bak
 bills.yaml
 bills.yml
 *bills*.json

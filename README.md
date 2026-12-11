@@ -1,10 +1,12 @@
 # dagztagz-bills
 
-Unofficial DagzTagz command-line program. Not an xAI, SpaceXAI, or Grok product.
+**New here, or never used a terminal? Start with the [Getting started guide](docs/GETTING_STARTED.md).** It walks you through every step, with where to click and what you will see.
 
-**Status:** v0.2.0, local prototype. Apache-2.0. Python 3.10 or newer.
+A local-first command-line tracker for bills and deadlines. No network, no telemetry, YES-gated changes.
 
-dagztagz-bills does not call Grok, does not call any network, and does not train a model.
+Unofficial DagzTagz command-line program. Not an xAI, SpaceXAI, or Grok product. It does not call Grok, does not call any network, and does not train a model.
+
+**Status:** v0.2.0, local prototype. Apache-2.0. Python 3.10 or newer. Linux and macOS (on Windows, use WSL).
 
 ## Organizing tool, not advice
 
@@ -21,29 +23,39 @@ This project is for organizing **your own** bills and deadlines, or those of som
 A small CLI that keeps a list of bills in one file on your machine and answers four questions: what is due, what is overdue, how much cash do I need before payday, and what did I already pay.
 
 - **Local only.** One JSON file (or YAML with optional PyYAML). No bank connection, no network call, no telemetry, no account.
-- **No sensitive numbers.** There is no field for an account number, card number, or SSN. Text that looks like one is refused (a pattern check, not a guarantee. See the audit).
+- **No sensitive numbers.** There is no field for an account number, card number, or SSN. Text that looks like one is refused (a pattern check, not a guarantee; see the audit).
 - **Safety gate.** `pay`, `unpay`, `edit`, and `remove` print a summary and wait for a typed `YES`, or `--yes`. If the data file changes while you wait, the command refuses and changes nothing.
 - **Reminders.** Export a `.ics` file and import it into your phone's calendar.
 
 ## Install
 
-From Ubuntu, with Python 3.10 or newer:
+Needs Python 3.10 or newer. On Linux, `python3 -m venv` also needs the `python3-venv` package.
 
 ```bash
 git clone https://github.com/DagzTagz/dagztagz-bills.git
 cd dagztagz-bills
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
-python -m pytest -q
+pip install -e .
 dagztagz-bills --help
 ```
 
-The program's own dependencies are the Python standard library. The `[dev]` extra installs pytest and PyYAML. Install PyYAML (`pip install -e ".[yaml]"`) only if you want a `.yaml` data file. The tests use `examples/` and temporary directories, and they do not use the network.
+Or download the ZIP from the green **Code** button on the GitHub page. Step-by-step instructions for both are in the [Getting started guide](docs/GETTING_STARTED.md).
 
-What good looks like: pytest prints a line that ends in `passed` and exits 0. If `dagztagz-bills` is not found, the virtual environment is not active.
+The program itself uses only the Python standard library. Install PyYAML (`pip install -e ".[yaml]"`) only if you want a `.yaml` data file.
 
-(Until the repository is published, the `git clone` line does not work. Use the folder you were given.)
+### Run the tests
+
+```bash
+pip install -e ".[dev]"
+python -m pytest -q
+```
+
+The `[dev]` extra installs pytest and PyYAML. The tests use `examples/` and temporary directories, and they do not use the network. What good looks like: pytest prints a line that ends in `passed`. If `dagztagz-bills` is not found, the virtual environment is not active.
+
+### Windows
+
+Native Windows is not supported yet. `init` and other writes stop with `AttributeError` (`os.fchmod`), and `export` needs `os.O_NOFOLLOW`, which Windows does not have. Use WSL (see the [Getting started guide](docs/GETTING_STARTED.md#windows-set-up-wsl-first)).
 
 ## Where your data lives
 
@@ -53,7 +65,9 @@ Your data file, in order of precedence:
 2. `$DAGZTAGZ_BILLS_FILE`
 3. `~/.local/share/dagztagz-bills/bills.json` (or under `$XDG_DATA_HOME`)
 
-It is created with mode `0600`, next to a `<file>.lock` file used to serialize writers. A warning prints on stderr if the file is readable by other users. Keep it out of any repository. This repo's `.gitignore` already skips `bills.json`, `bills.yaml`, `private/`, `*.ics`, and `*.csv`. The only data files tracked here are in `examples/`, and they are fictional.
+It is created with mode `0600`, next to a `<file>.lock` file used to serialize writers. A warning prints on stderr if the file is readable by other users.
+
+**Never commit or upload your data file, or `.ics` and `.csv` exports, to GitHub or any public place.** Keep real bills outside this repository. This repo's `.gitignore` skips files named like `bills.json` or `my-bills.yaml`, plus `private/`, `data/`, `*.ics`, `*.csv`, and backup copies ending in `.bak`. The only data files tracked here are in `examples/`, and they are fictional.
 
 ## Quick start
 
@@ -68,7 +82,7 @@ dagztagz-bills need --payday 2027-01-15
 dagztagz-bills export --format ics --out reminders.ics
 ```
 
-To try it on fictional data first:
+To try it on fictional data first, without touching your own file:
 
 ```bash
 dagztagz-bills --file examples/bills.example.json --today 2026-12-02 upcoming --days 45
@@ -136,11 +150,13 @@ If you do not know the due day, add the bill with `--unconfirmed`. Its dates sho
 - It does not compute interest, fees, grace periods, or legal deadlines.
 - It does not store account numbers, card numbers, SSNs, or case numbers, and it refuses text that looks like one.
 - It is not tamper-evident. The payment log records when each entry was made, but you can edit the file by hand. It is not proof of payment.
+- It does not run on native Windows yet (use WSL).
 
 ## Docs
 
 | You want to… | Read |
 |--------------|------|
+| Get started from zero, step by step | [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) |
 | See every file field and rule | [docs/data-format.md](docs/data-format.md) |
 | Read the security audit (threats, findings, fixes, open items) | [docs/audits/2026-12-security-audit.md](docs/audits/2026-12-security-audit.md) |
 | Read the state-machine audit (lifecycles made explicit) | [docs/audits/2026-12-state-machine-audit.md](docs/audits/2026-12-state-machine-audit.md) |

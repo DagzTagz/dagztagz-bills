@@ -40,4 +40,4 @@ You remain free to use, copy, modify, and share this software under the reposito
 
 ## Report misuse or a vulnerability
 
-Prefer GitHub private vulnerability reporting (Security, then Advisories, then Report a vulnerability) on this repo once it is published. Details and the already published backup email are in SECURITY.md.
+Prefer GitHub private vulnerability reporting (Security, then Advisories, then Report a vulnerability) on this repo. Details and the already published backup email are in SECURITY.md.

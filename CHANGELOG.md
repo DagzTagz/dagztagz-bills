@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Docs: added [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md), a step-by-step guide for people who have never used a terminal. The README links it at the top.
+- README: removed the note that said the `git clone` line does not work until the repository is published. The install steps now install the program only; the test steps are separate and use `.[dev]`.
+- README and docs: say plainly that native Windows is not supported yet (writes stop with `AttributeError` from `os.fchmod`, and `export` needs `os.O_NOFOLLOW`). Use WSL on Windows. No code change.
+- SECURITY.md and RESPONSIBLE_USE.md: removed "once this repository is published" wording and added where to find the reporting button.
+- `.gitignore`: also ignores backup copies such as `bills.json.bak` and `my-bills.json.1`.
+- Added a GitHub Actions workflow that runs the tests on Python 3.10, 3.12, and 3.13.
+
 ## 0.2.0 - 2026-12-03
 
 Fixes from the December 2026 security audit ([docs/audits/2026-12-security-audit.md](docs/audits/2026-12-security-audit.md)) and state-machine audit ([docs/audits/2026-12-state-machine-audit.md](docs/audits/2026-12-state-machine-audit.md)).
