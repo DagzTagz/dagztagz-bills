@@ -127,6 +127,12 @@ source .venv/bin/activate
 python -m pip install -e .
 ```
 
+> **Important:** Do not leave off the `.` at the end of `python -m pip install -e .`. The `.` means "the project in the folder I am in right now", so run this command from the project's top folder (the one that holds `pyproject.toml`, see Step 3). If you leave the dot off, you will see this error:
+>
+> ```text
+> -e option requires 1 argument
+> ```
+
 - The first line makes the virtual environment folder.
 - The second line turns it on. Your prompt may now start with `(.venv)`.
 - The third line installs the tool. It may print a few lines ending in `Successfully installed dagztagz-bills-0.2.0`.
