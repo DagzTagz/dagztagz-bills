@@ -165,6 +165,7 @@ If you do not know the due day, add the bill with `--unconfirmed`. Its dates sho
 | See the first, smaller self-audit | [docs/audits/2026-12-self-audit.md](docs/audits/2026-12-self-audit.md) |
 | See the local-only rules and how to report a problem | [SECURITY.md](SECURITY.md) |
 | Read intended use | [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md) and [DISCLAIMER.md](DISCLAIMER.md) |
+| Help improve the project | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | See what changed | [CHANGELOG.md](CHANGELOG.md) |
 
 ## Related projects

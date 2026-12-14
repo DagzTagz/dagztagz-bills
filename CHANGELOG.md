@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added [CONTRIBUTING.md](CONTRIBUTING.md), a short guide for contributors, linked from the README Docs table. It says the DCO sign-off is required on every commit, and notes that cryptographically signed commits (GPG or SSH, shown as Verified on GitHub) are preferred but not required.
+- Added a GitHub Actions check, `.github/workflows/dco.yml`, that fails a pull request if any of its commits is missing a DCO `Signed-off-by` line. It checks only the pull request's own commits and skips merge commits.
 - Docs: added [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md), a step-by-step guide for people who have never used a terminal. The README links it at the top.
 - README: removed the note that said the `git clone` line does not work until the repository is published. The install steps now install the program only; the test steps are separate and use `.[dev]`.
 - README and docs: say plainly that native Windows is not supported yet (writes stop with `AttributeError` from `os.fchmod`, and `export` needs `os.O_NOFOLLOW`). Use WSL on Windows. No code change.
