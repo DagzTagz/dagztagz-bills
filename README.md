@@ -40,6 +40,8 @@ pip install -e .
 dagztagz-bills --help
 ```
 
+> Keep the `.` at the end and run it from the project's top folder. See [Getting Started, Step 4](docs/GETTING_STARTED.md#step-4-install-the-tool) for why.
+
 Or download the ZIP from the green **Code** button on the GitHub page. Step-by-step instructions for both are in the [Getting started guide](docs/GETTING_STARTED.md).
 
 The program itself uses only the Python standard library. Install PyYAML (`pip install -e ".[yaml]"`) only if you want a `.yaml` data file.
