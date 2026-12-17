@@ -65,6 +65,25 @@ This beginner teaser shows how to set up VirtualBox so you can run dagztagz-bill
 
 https://github.com/user-attachments/assets/8769aa28-6698-4c7c-ba4c-e2f225e7bbad
 
+### 🖥️ VM settings we use
+
+These are the settings of our Ubuntu VM, the one used for the teaser above. You do not need the exact same numbers. They are here so you can see what we used.
+
+| Setting | What we use |
+|---------|-------------|
+| Program that runs the VM | VirtualBox (on Windows) |
+| Operating system inside the VM | Ubuntu 24.04.5 LTS (64-bit) |
+| Memory (RAM) | 8192 MB (8 GB) |
+| Processors | 6 CPUs |
+| Acceleration | Nested Paging, PAE/NX, KVM paravirtualization |
+| Display | 128 MB video memory, VBoxSVGA graphics controller |
+| Storage | SATA virtual disk (`.vdi`), about 50 GB, with disk encryption turned on (the IDE optical drive is empty after install) |
+| Audio | ICH AC97 |
+| Network | NAT, with an Intel PRO/1000 MT Desktop adapter |
+| USB | OHCI/EHCI, 0 filters |
+| Shared folders | None |
+| Remote desktop and recording | Turned off |
+
 ## Where your data lives
 
 Your data file, in order of precedence:
