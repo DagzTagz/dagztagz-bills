@@ -59,6 +59,12 @@ The `[dev]` extra installs pytest and PyYAML. The tests use `examples/` and temp
 
 Native Windows is not supported yet. `init` and other writes stop with `AttributeError` (`os.fchmod`), and `export` needs `os.O_NOFOLLOW`, which Windows does not have. Use WSL (see the [Getting started guide](docs/GETTING_STARTED.md#windows-set-up-wsl-first)).
 
+## 🎬 Video walkthrough (teaser)
+
+This beginner teaser shows how to set up VirtualBox so you can run dagztagz-bills in an Ubuntu virtual machine, and more parts are coming. For the written steps, see the [Getting started guide](docs/GETTING_STARTED.md).
+
+https://github.com/user-attachments/assets/8769aa28-6698-4c7c-ba4c-e2f225e7bbad
+
 ## Where your data lives
 
 Your data file, in order of precedence:
